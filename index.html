@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>요괴백서 — 돌곶이요괴협회</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:       #fdfcf8;
+      --bg-card:  #ffffff;
+      --gold:     #7d5a1e;
+      --gold-dim: rgba(125,90,30,0.07);
+      --red:      #9e2a2b;
+      --text:     #1e1a12;
+      --muted:    #6b5c3e;
+      --border:   rgba(100,80,40,0.15);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Nanum Myeongjo', 'Batang', 'Georgia', serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.85;
+    }
+
+    /* ── HERO ─────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      background: #f7f4ed;
+    }
+
+    #pattern-bg {
+      position: absolute;
+      inset: 0;
+      background-size: 130px 130px;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    #hero-logo {
+      width: 160px;
+      height: 160px;
+      object-fit: contain;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      color: var(--gold);
+      letter-spacing: 0.25em;
+      font-weight: 700;
+    }
+
+    .hero-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      letter-spacing: 0.4em;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--muted);
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      animation: nudge 2.2s ease-in-out infinite;
+    }
+    @keyframes nudge {
+      0%,100% { transform: translateX(-50%) translateY(0); }
+      50%      { transform: translateX(-50%) translateY(7px); }
+    }
+
+    /* ── NAV ──────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(253,252,248,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 2rem;
+    }
+
+    .nav-inner {
+      max-width: 940px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-home {
+      font-size: 0.85rem;
+      color: var(--gold);
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      letter-spacing: 0.05em;
+    }
+
+    .nav-sep { color: var(--border); font-size: 0.8rem; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+      list-style: none;
+    }
+
+    .nav-links a {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 2px;
+      transition: color .2s, background .2s;
+      white-space: nowrap;
+    }
+    .nav-links a:hover {
+      color: var(--text);
+      background: var(--gold-dim);
+    }
+
+    /* ── MAIN ─────────────────────────────────── */
+    main {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem 6rem;
+    }
+
+    /* ── SESSION ──────────────────────────────── */
+    .session {
+      margin-bottom: 5rem;
+    }
+
+    .session-header {
+      display: flex;
+      align-items: baseline;
+      gap: 0.8rem;
+      padding-bottom: 0.8rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .session-date {
+      font-size: 1.4rem;
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .session-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ── GRID ─────────────────────────────────── */
+    .yokai-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 1.4rem;
+    }
+
+    /* ── CARD ─────────────────────────────────── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      transition: transform .22s, box-shadow .22s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,.1);
+    }
+
+    .card-img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      object-position: top center;
+      background: #f0ece0;
+      display: block;
+    }
+
+    .card-img-placeholder {
+      width: 100%;
+      height: 260px;
+      background: linear-gradient(160deg, #f0ece0 60%, #e8e0cc);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-img-placeholder img {
+      width: 110px;
+      height: 110px;
+      object-fit: contain;
+      opacity: 0.35;
+      filter: sepia(0.4) saturate(0.7);
+    }
+
+    .card-body {
+      padding: 1.2rem 1.2rem 1rem;
+    }
+
+    .card-badges {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.68rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 2px;
+      border: 1px solid currentColor;
+      letter-spacing: 0.05em;
+    }
+    .badge-jp  { color: #c0392b; }
+    .badge-kr  { color: #2563a8; }
+    .badge-cn  { color: #c07000; }
+    .badge-au  { color: #7a5c1e; }
+    .badge-tr  { color: #c0392b; }
+    .badge-pe  { color: #c07000; }
+    .badge-ph  { color: #2563a8; }
+    .badge-sc  { color: #2c7a2c; }
+    .badge-vn  { color: #9e2a2b; }
+    .badge-\?  { color: #888; }
+
+    .session-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 1.8rem;
+      padding: 0.6rem 0.9rem;
+      border-left: 2px solid var(--border);
+      background: var(--gold-dim);
+    }
+
+    .card-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.15rem;
+    }
+
+    .card-name-orig {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.8rem;
+      letter-spacing: 0.08em;
+    }
+
+    .card-desc {
+      font-size: 0.88rem;
+      color: #4a3e28;
+      line-height: 1.8;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.9rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-credit {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .card-wiki {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .card-wiki:hover { color: var(--gold); }
+
+    /* ── 방명록 ───────────────────────────────── */
+    .guestbook-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      max-width: 600px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+
+    .guestbook-form input,
+    .guestbook-form textarea {
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 0.6rem 0.8rem;
+      outline: none;
+      transition: border-color .2s;
+      resize: vertical;
+    }
+    .guestbook-form input:focus,
+    .guestbook-form textarea:focus {
+      border-color: var(--gold);
+    }
+    .guestbook-form input::placeholder,
+    .guestbook-form textarea::placeholder {
+      color: #bbb;
+    }
+
+    .guestbook-form button {
+      align-self: flex-start;
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: #fff;
+      background: var(--gold);
+      border: none;
+      border-radius: 2px;
+      padding: 0.55rem 1.4rem;
+      cursor: pointer;
+      letter-spacing: 0.1em;
+      transition: background .2s;
+    }
+    .guestbook-form button:hover {
+      background: #5e4216;
+    }
+
+    .guestbook-note {
+      margin-top: 1rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .guestbook-note a {
+      color: var(--gold);
+    }
+
+    /* ── FOOTER ───────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      line-height: 2;
+      background: var(--bg);
+    }
+
+    /* ── RESPONSIVE ───────────────────────────── */
+    @media (max-width: 560px) {
+      .yokai-grid { grid-template-columns: 1fr; }
+      main { padding: 2.5rem 1rem 4rem; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ HERO ══════════════════════════════════════════════════ -->
+<section id="hero">
+  <div id="pattern-bg"></div>
+  <div class="hero-inner">
+    <img id="hero-logo" src="RepJ4_rZ_400x400.jpg" alt="돌곶이요괴협회 로고">
+    <h1 class="hero-title">요괴백서</h1>
+    <p class="hero-sub">돌곶이요괴협회 아카이브</p>
+  </div>
+  <p class="scroll-hint">▾ 스크롤</p>
+</section>
+
+<!-- ══ NAV ═══════════════════════════════════════════════════ -->
+<nav>
+  <div class="nav-inner">
+    <a href="#hero" class="nav-home">돌곶이요괴협회</a>
+    <span class="nav-sep">|</span>
+    <ul class="nav-links" id="nav-links"></ul>
+  </div>
+</nav>
+
+<!-- ══ MAIN ══════════════════════════════════════════════════ -->
+<main>
+  <div id="archive"></div>
+
+  <!-- ── 방명록 ─────────────────────────────────────────────── -->
+  <section class="session" id="guestbook">
+    <div class="session-header">
+      <span class="session-date">방명록</span>
+      <span class="session-count">흔적을 남겨주세요</span>
+    </div>
+
+    <!-- action 속성의 URL을 Formspree(formspree.io)에서 발급받은 엔드포인트로 교체하면 실제 메시지가 이메일로 전달됩니다 -->
+    <form class="guestbook-form"
+          action="https://formspree.io/f/mgobnljg"
+          method="POST">
+      <div class="form-row">
+        <input type="text"  name="name"    placeholder="이름"              required>
+        <input type="text"  name="from"    placeholder="어디서 오셨나요?">
+      </div>
+      <textarea name="message" rows="5"   placeholder="방명록을 남겨주세요…" required></textarea>
+      <button type="submit">남기기</button>
+    </form>
+
+    <p class="guestbook-note">
+      ※ 방명록을 실제로 작동시키려면
+      <a href="https://formspree.io" target="_blank" rel="noopener">Formspree</a>에서
+      무료 계정을 만들고 발급받은 폼 ID를 HTML 파일의
+      <code>action="…"</code> 부분에 붙여넣으면 됩니다.
+    </p>
+  </section>
+</main>
+
+<!-- ══ FOOTER ════════════════════════════════════════════════ -->
+<footer>
+  돌곶이요괴협회 요괴백서<br>
+  매달 공부한 요괴를 기록합니다.
+</footer>
+
+<!-- ══ DATA & RENDER ══════════════════════════════════════════ -->
+<script>
+/* ─── 데이터 ─────────────────────────────────────────────────
+   새 회차를 추가하려면 sessions 배열에 객체를 하나 추가하세요.
+   img: null 이면 자동으로 placeholder가 표시됩니다.
+────────────────────────────────────────────────────────────── */
+const sessions = [
+  {
+    id: "2016-02",
+    date: "2016년 2월",
+    yokai: [
+      {
+        name: "츠치구모",
+        nameOrig: "土蜘蛛  つちぐも",
+        origin: "jp",
+        img: "img_tsuchigumo.jpg",
+        credit: "토리야마 세키엔 『今昔画図続百鬼』",
+        desc: "숲이나 산 속에 사는 거대한 거미 요괴. 이름을 풀면 '땅거미·흙거미'로, 자신의 거미줄에 잡힌 인간을 잡아먹는다고 전해진다. 일본 역사서에서는 야마토 조정에 복종하지 않던 토착 세력을 가리키는 말로도 쓰였다.",
+        wiki: "https://ko.wikipedia.org/wiki/%EC%B8%A0%EC%B9%98%EA%B5%AC%EB%AA%A8"
+      },
+      {
+        name: "가와우소",
+        nameOrig: "河獺  カワウソ",
+        origin: "jp",
+        img: "img_kawauso.jpg",
+        credit: "토리야마 세키엔 『画図百鬼夜行』",
+        desc: "오래 산 수달이 변신한 요괴. 어린아이 혹은 체크무늬 기모노를 입은 20대 여성으로 둔갑해 주막에 술을 사러 오는 것을 즐긴다. 외견은 평범한 손님처럼 보이지만, 발밑에 그림자가 생기지 않아 정체를 들킨다고도 한다.",
+        wiki: "https://en.wikipedia.org/wiki/Kawauso_(folklore)"
+      },
+      {
+        name: "이무기",
+        nameOrig: "이무기  Imugi",
+        origin: "kr",
+        img: null,
+        credit: null,
+        desc: "연못이나 강 속에 사는 거대한 뱀으로, 용이 되지 못한 존재. 용으로 승천하는 방법에는 세 가지가 있다고 전해진다: ① 여의주를 손에 넣거나, ② 물속에서 천 년을 수행하거나, ③ 두 개의 여의주 중 하나를 스스로 버리는 것이다.",
+        wiki: "https://ko.wikipedia.org/wiki/%EC%9D%B4%EB%AC%B4%EA%B8%B0"
+      },
+      {
+        name: "쓰쿠모가미",
+        nameOrig: "付喪神  つくもがみ",
+        origin: "jp",
+        img: "img_tsukumogami.jpg",
+        credit: "『百鬼夜行絵巻』",
+        desc: "99년 이상 된 낡은 물건에 영혼이 깃들어 변한 요괴들의 총칭. 오래도록 버려지거나 홀대받은 사물이 원한을 품고 요괴로 화한다고 여겼다. 종이우산이 변한 카라카사, 비파가 변한 비와보쿠보쿠, 거울이 변한 운가이쿄 등이 대표적이다.",
+        wiki: "https://ko.wikipedia.org/wiki/%EC%93%B0%EC%BF%A0%EB%AA%A8%EA%B0%80%EB%AF%B8"
+      }
+    ]
+  },
+  {
+    id: "2018-02",
+    date: "2018년 2월",
+    yokai: [
+      {
+        name: "카미카쿠시",
+        nameOrig: "神隠し  かみかくし",
+        origin: "jp",
+        img: null,
+        credit: null,
+        desc: "누군가 홀연히 사라졌을 때, 그것을 신이나 요괴의 소행으로 설명하는 일본 민간신앙의 개념. 한국어로 '행방불명'에 해당하며, 글자 그대로는 '신에 의해 숨겨짐'을 뜻한다. 미야자키 하야오의 애니메이션 「센과 치히로의 행방불명」의 원제이기도 하다.",
+        wiki: "https://ko.wikipedia.org/wiki/%EC%B9%B4%EB%AF%B8%EC%B9%B4%EC%BF%A0%EC%8B%9C"
+      }
+    ]
+  },
+  {
+    id: "instagram",
+    date: "Instagram 하이라이트",
+    note: "날짜 확인 후 각 회차로 분류 예정",
+    yokai: [
+      {
+        name: "야라마야후",
+        nameOrig: "Yara-ma-yha-who",
+        origin: "au",
+        img: null,
+        credit: null,
+        desc: "호주 원주민 민담에 등장하는 흡혈 소인. 머리가 크고 빨간 몸을 가졌으며 무화과나무에 숨어 산다. 손발의 흡착기로 지나가는 여행자의 피를 빨고 통째로 삼킨 뒤 토해내는데, 이 과정을 반복하면 피해자도 야라마야후로 변한다. 어린이가 혼자 숲에 가지 못하도록 경계시키는 민담에서 유래했다.",
+        wiki: "https://en.wikipedia.org/wiki/Yara-ma-yha-who"
+      },
+      {
+        name: "샤흐마란",
+        nameOrig: "Şahmaran",
+        origin: "tr",
+        img: "img_shahmaran.jpg",
+        credit: "Wikimedia Commons",
+        desc: "터키와 중동 지방에 전해지는 뱀들의 여왕. 상반신은 여성, 하반신은 뱀의 모습이다. 이름은 페르시아어로 '뱀들의 왕'을 뜻한다. 사랑과 배신의 전설을 품고 있으며, 터키에서는 두려움의 대상이 아닌 지혜와 행운의 상징으로 여겨져 직물·보석·집 안의 장식에 자주 등장한다.",
+        wiki: "https://en.wikipedia.org/wiki/Shahmaran"
+      },
+      {
+        name: "툰치",
+        nameOrig: "Tunche",
+        origin: "pe",
+        img: "img_tunche.jpg",
+        credit: "Wikimedia Commons",
+        desc: "페루 아마존 정글을 배회하는 죽음의 정령. 뚜렷한 형체가 없으며 맞닥뜨린 사람의 내면을 닮은 모습으로 나타난다. '가치 없다'고 판단한 인간을 정글 깊숙이 유인해 죽게 내버려둔다고 전해진다. 호루라기 소리처럼 울리는 휘파람이 접근의 신호라고 한다.",
+        wiki: "https://en.wikipedia.org/wiki/Tunche"
+      },
+      {
+        name: "부해그",
+        nameOrig: "Buhag",
+        origin: "ph",
+        img: null,
+        credit: null,
+        desc: "필리핀 비사야 지방에 전해지는 악몽 요괴. 잠든 사람의 가슴 위에 올라타 숨을 막아 가위눌림을 일으킨다고 한다. 타갈로그의 '방웅웃(Bangungot)'과 유사한 존재로, 칭찬의 말로 저주를 거는 '부야그(buyag)' 신앙과도 연결된다.",
+        wiki: "https://en.wikipedia.org/wiki/List_of_Philippine_mythological_creatures"
+      },
+      {
+        name: "쿠시",
+        nameOrig: "Cù Sìth",
+        origin: "sc",
+        img: null,
+        credit: null,
+        desc: "스코틀랜드 고지대와 헤브리디스 섬에 전해지는 초자연적 사냥개. 송아지만 한 크기에 짙은 초록빛 털을 가졌으며, 발소리 없이 조용히 사냥한다. 세 번 울부짖는 소리를 피하지 못하면 공포로 죽는다고 전해지며, 죽은 자의 영혼을 저승으로 이끄는 역할도 한다.",
+        wiki: "https://en.wikipedia.org/wiki/C%C3%B9_S%C3%ACth"
+      },
+      {
+        name: "방상씨",
+        nameOrig: "方相氏",
+        origin: "kr",
+        img: null,
+        credit: null,
+        desc: "황금빛 네 눈 가면을 쓰고 악귀를 쫓는 한국·중국의 의례용 인물. 중국 주나라 때부터 이어진 나례(儺禮) 의식에서 기원하며, 조선시대에는 왕실 장례 행렬 앞에서 무덤 속 귀신을 쫓는 역할을 맡았다. 가면의 위쪽 두 눈은 이승을, 아래쪽 두 눈은 저승을 감시한다고 한다.",
+        wiki: "https://encykorea.aks.ac.kr/Article/E0021714"
+      },
+      {
+        name: "아마테라스",
+        nameOrig: "天照大御神",
+        origin: "jp",
+        img: "img_amaterasu.jpg",
+        credit: "우타가와 구니사다 『古今劇舞台割』",
+        desc: "일본 신화의 태양신이자 신토(神道)의 최고 여신. 남동생 스사노오의 난동에 분노해 아마노이와토(천석굴)에 숨자 세상이 어둠에 잠겼다. 뭇 신들의 잔치와 웃음소리에 이끌려 동굴 밖을 내다보는 순간 빛이 돌아왔다는 신화로 유명하다. 일본 황실이 후예임을 자처하는 신으로, 이세 신궁의 주신이다.",
+        wiki: "https://ko.wikipedia.org/wiki/%EC%95%84%EB%A7%88%ED%85%8C%EB%9D%BC%EC%8A%A4"
+      },
+      {
+        name: "호고파",
+        nameOrig: "Hogopa",
+        origin: "?",
+        img: null,
+        credit: null,
+        desc: "출처 및 상세 내용 조사 중.",
+        wiki: null
+      },
+      {
+        name: "라이쥬",
+        nameOrig: "雷獣  らいじゅう",
+        origin: "jp",
+        img: "img_raiju.jpg",
+        credit: "가쓰시카 호쿠사이",
+        desc: "번개와 함께 나타나는 일본의 요괴. '번개짐승'이라는 이름처럼 뇌신 라이진의 동반자로 알려져 있으며, 번개가 칠 때 지상에 내려와 날뛰다 하늘로 돌아간다. 족제비·고양이·개를 닮은 모습으로 묘사되며, 포켓몬스터 피카츄와 라이츄의 원형으로도 잘 알려져 있다.",
+        wiki: "https://en.wikipedia.org/wiki/Raij%C5%AB"
+      },
+      {
+        name: "야쿠마마",
+        nameOrig: "Yakumama",
+        origin: "pe",
+        img: "img_yakumama.jpg",
+        credit: "Wikimedia Commons",
+        desc: "케추아어로 '물의 어머니'를 뜻하는 안데스·아마존의 거대한 파란 아나콘다 신. 수십 미터 크기로, 100보 이내의 모든 것을 빨아들인다고 전해진다. 원주민들은 강을 건너기 전 나팔을 불어 야쿠마마에게 먼저 알렸다. '숲의 어머니' 사차마마, '바람의 어머니' 후아이라마마와 함께 세 어머니 신 중 하나다.",
+        wiki: "https://en.wikipedia.org/wiki/Yacumama"
+      },
+      {
+        name: "마카롱",
+        nameOrig: "Ma cà rồng",
+        origin: "vn",
+        img: null,
+        credit: null,
+        desc: "베트남 홍호아 지방에 전해지는 흡혈 요괴. 낮에는 농부처럼 평범하게 생활하지만, 밤이 되면 두 엄지발가락을 콧구멍에 넣고 귀를 두 손으로 잡아야만 하늘을 날 수 있다. 비행 중에는 희생자를 잡지 못하므로 땅에 내려와 덮친다. '마까롱'은 현대 베트남어에서 흡혈귀를 가리키는 일반명사로 굳어졌다.",
+        wiki: "https://en.wikipedia.org/wiki/Ma_c%C3%A0_r%E1%BB%93ng"
+      }
+    ]
+  }
+];
+
+/* ─── Google 스프레드시트 연동 ─────────────────────────────────
+   구글 시트를 연동하면 VS Code 없이 내용을 수정할 수 있습니다.
+
+   【설정 방법】
+   1. sheets.new 에서 새 구글 시트 만들기
+   2. data.csv 파일을 파일 > 가져오기로 불러오기
+   3. 파일 > 공유 > 웹에 게시 > 'Sheet1' + CSV 선택 → 게시
+   4. 나타나는 URL을 아래 SHEET_CSV_URL 의 '' 안에 붙여넣기
+   5. 수정된 index.html을 GitHub/Netlify에 다시 올리기
+
+   빈 문자열('')이면 아래 하드코딩 데이터를 그대로 사용합니다.
+────────────────────────────────────────────────────────────── */
+const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTN_VAGugAZCXFkub1r5vhUX1Pz3Dm-2BZCUi0yJQfrrDa-52MoZeyVvyCTC1-FSBqJptEwCxCTKw8L/pub?gid=1423015571&single=true&output=csv';  // ← 구글 시트 CSV URL을 여기에 붙여넣으세요
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') {
+      if (q && text[i + 1] === '"') { f += '"'; i++; }
+      else q = !q;
+    } else if (c === ',' && !q) {
+      row.push(f); f = '';
+    } else if ((c === '\n' || c === '\r') && !q) {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(f); f = '';
+      if (row.some(v => v)) rows.push(row);
+      row = [];
+    } else {
+      f += c;
+    }
+  }
+  if (row.length) { row.push(f); if (row.some(v => v)) rows.push(row); }
+  return rows;
+}
+
+function csvToSessions(rows) {
+  const map = {}, order = [];
+  for (let i = 1; i < rows.length; i++) {
+    const [id, date, note, name, nameOrig, origin, img, credit, desc, wiki] = rows[i];
+    if (!id || !name) continue;
+    if (!map[id]) { map[id] = { id, date, note: note || null, yokai: [] }; order.push(id); }
+    map[id].yokai.push({
+      name, nameOrig, origin,
+      img: img || null, credit: credit || null,
+      desc, wiki: wiki || null
+    });
+  }
+  return order.map(id => map[id]);
+}
+
+async function loadSessions() {
+  if (SHEET_CSV_URL) {
+    try {
+      const res = await fetch(SHEET_CSV_URL);
+      const text = await res.text();
+      return csvToSessions(parseCSV(text));
+    } catch (e) {
+      console.warn('스프레드시트 불러오기 실패, 기본 데이터를 사용합니다:', e);
+    }
+  }
+  return sessions;
+}
+
+/* ─── 배지 ───────────────────────────────────────────────── */
+const originLabel = {
+  jp: "일본", kr: "한국", cn: "중국",
+  au: "호주", tr: "터키", pe: "페루",
+  ph: "필리핀", sc: "스코틀랜드", vn: "베트남", "?": "미상"
+};
+const originClass = {
+  jp: "badge-jp", kr: "badge-kr", cn: "badge-cn",
+  au: "badge-au", tr: "badge-tr", pe: "badge-pe",
+  ph: "badge-ph", sc: "badge-sc", vn: "badge-vn", "?": "badge-?"
+};
+
+/* ─── placeholder (로고 이미지) ──────────────────────────── */
+const placeholderHTML = `<img src="RepJ4_rZ_400x400.jpg" alt="이미지 준비 중">`;
+
+/* ─── 렌더링 ────────────────────────────────────────────── */
+const archive  = document.getElementById('archive');
+const navLinks = document.getElementById('nav-links');
+
+function render(data) {
+  data.forEach(s => {
+    const li = document.createElement('li');
+    li.innerHTML = `<a href="#${s.id}">${s.date}</a>`;
+    navLinks.appendChild(li);
+
+    const section = document.createElement('section');
+    section.className = 'session';
+    section.id = s.id;
+
+    section.innerHTML = `
+      <div class="session-header">
+        <span class="session-date">${s.date}</span>
+        <span class="session-count">${s.yokai.length}종</span>
+      </div>
+      ${s.note ? `<p class="session-note">※ ${s.note}</p>` : ''}
+      <div class="yokai-grid">
+        ${s.yokai.map(y => `
+          <article class="card">
+            ${y.img
+              ? `<img class="card-img" src="${y.img}" alt="${y.name}" loading="lazy">`
+              : `<div class="card-img-placeholder">${placeholderHTML}</div>`
+            }
+            <div class="card-body">
+              <div class="card-badges">
+                <span class="badge ${originClass[y.origin] || 'badge-?'}">${originLabel[y.origin] || y.origin}</span>
+              </div>
+              <h2 class="card-name">${y.name}</h2>
+              <p class="card-name-orig">${y.nameOrig}</p>
+              <p class="card-desc">${y.desc}</p>
+              <div class="card-footer">
+                <span class="card-credit">${y.credit || ''}</span>
+                ${y.wiki ? `<a class="card-wiki" href="${y.wiki}" target="_blank" rel="noopener">위키백과 ↗</a>` : ''}
+              </div>
+            </div>
+          </article>
+        `).join('')}
+      </div>
+    `;
+
+    archive.appendChild(section);
+  });
+
+  /* 방명록 링크를 nav 맨 끝에 추가 */
+  const guestLi = document.createElement('li');
+  guestLi.innerHTML = '<a href="#guestbook">방명록</a>';
+  navLinks.appendChild(guestLi);
+}
+
+loadSessions().then(render);
+
+/* ─── 로고 패턴 배경 ─────────────────────────────────────── */
+const patternEl = document.getElementById('pattern-bg');
+patternEl.style.backgroundImage = "url('RepJ4_rZ_400x400.jpg')";
+patternEl.style.backgroundSize  = '130px 130px';
+patternEl.style.opacity         = '0.07';
+</script>
+
+</body>
+</html>
